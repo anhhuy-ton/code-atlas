@@ -28,8 +28,7 @@ flowchart LR
 
     idp["bear-tech-id<br/>Supabase OAuth 2.1"]
     github["GitHub<br/>GitHub App + Actions"]
-    claude["Anthropic API<br/>claude-opus-5-5"]
-    voyage["Voyage AI<br/>voyage-code-3"]
+    ollama["Ollama (local)<br/>qwen2.5-coder:7b + bge-m3"]
 
     dev --> web
     web -- "OAuth 2.1 + PKCE" --> idp
@@ -41,10 +40,8 @@ flowchart LR
     github -- "Action: POST /reviews, API key" --> api
     worker -- "clone, read PRs, post reviews" --> github
 
-    api --> claude
-    worker --> claude
-    api --> voyage
-    worker --> voyage
+    api -- "chat + embed" --> ollama
+    worker -- "chat + embed" --> ollama
 ```
 
 ---
@@ -78,6 +75,7 @@ flowchart TB
 
     pg[("Postgres + pgvector<br/>metadata, vectors, full-text")]
     redis[("Redis<br/>job queue")]
+    ollama["Ollama :11434<br/>qwen2.5-coder:7b (chat)<br/>bge-m3 (embeddings)"]
 
     browser --> ui
     ui --> oauth
@@ -96,6 +94,10 @@ flowchart TB
     rag --> pg
     indexing --> pg
     review --> pg
+
+    rag --> ollama
+    indexing --> ollama
+    review --> ollama
 ```
 
 **Responsibilities**
@@ -107,6 +109,20 @@ flowchart TB
 | Worker | Full + incremental indexing, PR reviews | Serve HTTP |
 | Postgres | Source of truth: users, repos, permissions, chunks, embeddings, jobs | |
 | Redis | Queue (and short-lived locks, e.g. one index job per repo) | Durable state |
+| Ollama | Local inference: `qwen2.5-coder:7b` for answers and reviews, `bge-m3` for embeddings | Store anything |
+
+### Models
+
+| Role | Model | Notes |
+|---|---|---|
+| Chat (Q&A, PR review) | `qwen2.5-coder:7b` | 32K context, but Ollama's default context length is much smaller. The OpenAI-compatible API cannot set `num_ctx` per request, so set it server-side (`OLLAMA_CONTEXT_LENGTH` or a Modelfile with `PARAMETER num_ctx`). A 7B model has a tight budget, so retrieval must be selective. Use `response_format` (JSON schema) for structured review findings. |
+| Embeddings | `bge-m3` | 1024-dim dense vectors, inputs up to 8K tokens. Same model for documents and queries (no query/document input type). |
+
+Both run in Ollama and are called through `app/llm/` with the `openai` Python SDK pointed at
+Ollama's OpenAI-compatible endpoint (`base_url=http://localhost:11434/v1`, any non-empty
+`api_key`). Model names
+and the Ollama URL come from settings, so a model can be swapped without touching callers.
+Changing the embedding model means re-embedding every chunk.
 
 ---
 
@@ -182,7 +198,7 @@ sequenceDiagram
     participant A as API
     participant Q as Redis
     participant Wk as Worker
-    participant V as Voyage
+    participant V as Ollama bge-m3
     participant DB as Postgres
 
     M->>GH: Install Code Atlas GitHub App on repos
@@ -200,7 +216,7 @@ sequenceDiagram
     Wk->>Wk: Walk files, skip ignored/binary/vendor/huge files
     Wk->>Wk: Chunk by syntax (functions, classes) with file path + symbol metadata
     loop batches of chunks
-        Wk->>V: embed(chunks, input_type = document)
+        Wk->>V: embeddings.create (batch of chunks)
         V-->>Wk: vectors
         Wk->>DB: Insert chunks (text, tsvector, embedding)
     end
@@ -218,7 +234,7 @@ sequenceDiagram
     participant A as API
     participant Q as Redis
     participant Wk as Worker
-    participant V as Voyage
+    participant V as Ollama bge-m3
     participant DB as Postgres
 
     GH->>A: webhook: push to default branch (before, after)
@@ -235,7 +251,7 @@ sequenceDiagram
         Wk->>DB: Delete chunks of removed + modified files
         Wk->>GH: Fetch content of added + modified files
         Wk->>Wk: Re-chunk those files
-        Wk->>V: embed new chunks
+        Wk->>V: embeddings.create (new chunks)
         Wk->>DB: Insert chunks, repo.indexed_sha = after
     end
 ```
@@ -256,21 +272,21 @@ sequenceDiagram
     actor U as User
     participant W as Web
     participant A as API
-    participant V as Voyage
+    participant V as Ollama bge-m3
     participant DB as Postgres
-    participant C as Claude
+    participant C as Ollama qwen2.5-coder
 
     U->>W: "Where do we validate API keys?"
     W->>A: POST /repos/{id}/ask (Bearer JWT)
     A->>A: Auth + check user can read repo
-    A->>V: embed(question, input_type = query)
+    A->>V: embeddings.create (question)
     V-->>A: query vector
     par hybrid retrieval
         A->>DB: Vector search (cosine, top k)
         A->>DB: Full-text search (tsvector, top k)
     end
-    A->>A: Merge with reciprocal rank fusion, dedupe, fit token budget
-    A->>C: System prompt + retrieved chunks (path, lines) + question
+    A->>A: Merge with reciprocal rank fusion, dedupe, fit context token budget
+    A->>C: chat.completions.create (stream) with system prompt + chunks (path, lines) + question
     C-->>A: Streamed answer with citations
     A-->>W: SSE stream (tokens, then cited chunks)
     W-->>U: Answer with links to file:line
@@ -292,7 +308,7 @@ sequenceDiagram
     participant Q as Redis
     participant Wk as Worker
     participant DB as Postgres
-    participant C as Claude
+    participant C as Ollama qwen2.5-coder
 
     GH->>Act: pull_request opened / synchronize
     Act->>A: POST /reviews (repo, pr number, head sha) + X-API-Key
@@ -305,8 +321,8 @@ sequenceDiagram
     Q->>Wk: review_pr(review_id)
     Wk->>GH: Installation token, get PR diff + metadata
     Wk->>DB: For each changed hunk, retrieve related chunks<br/>(callers, callees, similar code, tests)
-    Wk->>C: Diff + retrieved context + review guidelines
-    C-->>Wk: Structured findings (file, line, severity, comment)
+    Wk->>C: chat.completions.create with response_format = findings JSON schema<br/>(diff + retrieved context + review guidelines)
+    C-->>Wk: Findings JSON (file, line, severity, comment)
     Wk->>Wk: Drop findings not on changed lines
     Wk->>GH: Create PR review with inline comments
     Wk->>DB: review.status = done, store findings
@@ -314,6 +330,9 @@ sequenceDiagram
 
 The index tracks the default branch, so PR context comes from the base branch plus the diff
 itself. That's usually what you want: "how does this change fit the existing code?"
+
+With a 7B local model the context is small, so large PRs are reviewed file by file (or hunk group
+by hunk group), each call getting only its own diff plus the top related chunks.
 
 ---
 
@@ -432,7 +451,7 @@ everything that is queried per repo (denormalize `repo_id` onto `chunk` for fast
 | HTTP endpoints (ask, repos, api keys, reviews, webhooks) | `apps/api/src/app/api/routes/` |
 | JWT/JWKS verification, API key check, logging | `apps/api/src/app/core/` |
 | SQL models, sessions, migrations | `apps/api/src/app/db/` |
-| Anthropic client, prompts | `apps/api/src/app/llm/` |
+| OpenAI SDK client for Ollama (chat + embeddings), prompts | `apps/api/src/app/llm/` |
 | Clone, chunk, embed, incremental diff | `apps/api/src/app/indexing/` |
 | Hybrid retrieval, answer generation | `apps/api/src/app/rag/` |
 | PR review pipeline | `apps/api/src/app/review/` |
@@ -447,6 +466,9 @@ everything that is queried per repo (denormalize `repo_id` onto `chunk` for fast
 
 - **Queue library** for the Redis worker (e.g. arq, RQ, Dramatiq).
 - **Chunking**: tree-sitter syntax chunks vs. fixed-size line windows as a first version.
-- **Reranking** after fusion (a reranker model, or let Claude pick) once evals show it helps.
+- **Reranking** after fusion (e.g. bge-reranker-v2-m3, or let the LLM pick) once evals show it helps.
 - **Branches**: index only the default branch (current plan) or also long-lived branches.
-- **Deployment**: where web, API, worker, Postgres and Redis run.
+- **Deployment**: where web, API, worker, Postgres, Redis and Ollama run (Ollama needs a GPU
+  or Apple Silicon to be usable for reviews).
+- **Model quality**: whether `qwen2.5-coder:7b` is good enough for reviews, or a larger local
+  model is needed. `evals/` should answer this.

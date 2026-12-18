@@ -30,7 +30,7 @@ apps/api/src/app/
   api/routes/          # HTTP endpoints
   core/                # auth/security, logging
   db/                  # models, session
-  llm/                 # Anthropic client, prompts
+  llm/                 # OpenAI SDK client for Ollama (chat + embeddings), prompts
   indexing/            # repo cloning, chunking, embeddings, incremental indexing
   rag/                 # retrieval + answer generation
   review/              # PR review pipeline
@@ -62,7 +62,8 @@ cd apps/web && pnpm typecheck
 Decided with the user. Use these when they ask for help; don't add them ahead of time.
 - **DB:** Postgres + pgvector for metadata, vectors and full-text (no separate vector DB).
 - **Jobs:** Redis-backed worker for indexing and reviews.
-- **LLM:** Anthropic SDK, default model `claude-opus-5-5`. **Embeddings:** Voyage `voyage-code-3`.
+- **LLM:** local Ollama, chat model `qwen2.5-coder:7b`. **Embeddings:** Ollama `bge-m3` (1024 dims).
+  Called with the `openai` SDK against Ollama's OpenAI-compatible endpoint (`/v1`).
   No LangChain or LlamaIndex: retrieval is hand-written.
 - **Auth:** bear-tech-id, the user's Supabase OAuth 2.1 server (issuer
   `https://<ref>.supabase.co/auth/v1`). Constraints:
