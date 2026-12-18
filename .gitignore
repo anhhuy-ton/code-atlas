@@ -1,0 +1,25 @@
+# deps / build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# env
+.env
+.env*.local
+!.env.example
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
+
+# tool caches
+.impeccable/

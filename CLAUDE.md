@@ -1,0 +1,73 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## How to work in this repo
+
+This is the user's AI Engineer learning/portfolio project. **The user implements features themselves.**
+Explain concepts, review their code, and answer questions. Don't write feature code, add
+dependencies, or scaffold new modules unless explicitly asked. Keep changes small.
+
+## What it is
+
+Monorepo with two apps:
+- `apps/web`: Next.js 16 (App Router, TypeScript, Tailwind, pnpm). Next 16 differs from older
+  versions (e.g. `middleware.ts` is now `proxy.ts`; `cacheComponents` is on, so request-bound
+  reads must sit inside `<Suspense>`). Check `apps/web/node_modules/next/dist/docs/` before
+  writing Next code (see `apps/web/AGENTS.md`).
+- `apps/api`: FastAPI (Python 3.12, uv, src layout, package `app`).
+
+Planned features: codebase Q&A with RAG, context-aware PR code review, a GitHub Action for
+integration, and full + incremental codebase indexing.
+
+## Layout
+
+Folders exist but are mostly empty; the user fills them in.
+
+```
+apps/api/src/app/
+  main.py, config.py   # app entrypoint, settings
+  api/routes/          # HTTP endpoints
+  core/                # auth/security, logging
+  db/                  # models, session
+  llm/                 # Anthropic client, prompts
+  indexing/            # repo cloning, chunking, embeddings, incremental indexing
+  rag/                 # retrieval + answer generation
+  review/              # PR review pipeline
+  github/              # GitHub App integration
+apps/web/src/
+  app/                 # routes (App Router)
+  components/, lib/
+action/                # the GitHub Action users add to their repos
+evals/                 # retrieval + answer-quality evals
+.github/workflows/     # this repo's CI
+```
+
+## Commands
+
+```bash
+make install          # uv sync + pnpm install
+make up               # Postgres (pgvector) + Redis via docker compose
+make api              # FastAPI on :8000
+make web              # Next.js on :3000
+make test             # pytest
+make lint             # ruff + eslint
+
+cd apps/api && uv run pytest tests/test_health.py::test_health   # single test
+cd apps/web && pnpm typecheck
+```
+
+## Agreed tech direction
+
+Decided with the user. Use these when they ask for help; don't add them ahead of time.
+- **DB:** Postgres + pgvector for metadata, vectors and full-text (no separate vector DB).
+- **Jobs:** Redis-backed worker for indexing and reviews.
+- **LLM:** Anthropic SDK, default model `claude-opus-5-5`. **Embeddings:** Voyage `voyage-code-3`.
+  No LangChain or LlamaIndex: retrieval is hand-written.
+- **Auth:** bear-tech-id, the user's Supabase OAuth 2.1 server (issuer
+  `https://<ref>.supabase.co/auth/v1`). Constraints:
+  - `aud` is always `authenticated`, so the API must also check the `client_id` claim against an allow-list.
+  - No custom scopes, so permissions live in the app DB.
+  - No `client_credentials` grant, so the GitHub Action uses per-repo API keys.
+  - Use ES256/RS256 signing keys and verify tokens via JWKS.
+- **GitHub:** a GitHub App for repo access; the Action only triggers jobs.
