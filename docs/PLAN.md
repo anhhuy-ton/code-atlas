@@ -101,16 +101,16 @@ returns text.
 
 ---
 
-## Phase 2: Index a local folder
+## Phase 2: Index a local folder ✅
 
 **Goal:** turn a folder on disk into chunks with embeddings in Postgres. No GitHub, no queue.
 
-- [ ] Walk files, skip `.git`, `node_modules`, binaries, lockfiles and very large files
-- [ ] Chunker v0: fixed line windows with overlap (syntax-aware chunking comes in P17)
-- [ ] Store `file` rows (path, language, content hash) and `chunk` rows (lines, content, tsv)
-- [ ] Embed in batches, write vectors
-- [ ] CLI: `uv run python -m app.indexing <path> --repo <name>`
-- [ ] Re-running replaces that repo's chunks rather than duplicating them
+- [x] Walk files, skip `.git`, `node_modules`, binaries, lockfiles and very large files
+- [x] Chunker v0: fixed line windows with overlap (syntax-aware chunking comes in P17)
+- [x] Store `file` rows (path, language, content hash) and `chunk` rows (lines, content, tsv)
+- [x] Embed in batches, write vectors
+- [x] CLI: `uv run python -m app.indexing <path> --repo <name>`
+- [x] Re-running replaces that repo's chunks rather than duplicating them
 
 **Done when:** indexing this repo prints a file and chunk count, and the counts match what is
 in the DB.
