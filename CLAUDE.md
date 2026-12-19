@@ -64,6 +64,8 @@ cd apps/web && pnpm typecheck
 
 Decided with the user. Use these when they ask for help; don't add them ahead of time.
 - **DB:** Postgres + pgvector for metadata, vectors and full-text (no separate vector DB).
+  Accessed with SQLAlchemy 2 (async) + psycopg 3. Migrations: Alembic in `apps/api/migrations/`
+  (autogenerate from `app/db/models.py`; new revisions are auto-fixed by ruff via a post-write hook).
 - **Jobs:** Redis-backed worker for indexing and reviews.
 - **LLM:** local Ollama, chat model `qwen2.5-coder:7b`. **Embeddings:** Ollama `bge-m3` (1024 dims).
   Called with the `openai` SDK against Ollama's OpenAI-compatible endpoint (`/v1`).

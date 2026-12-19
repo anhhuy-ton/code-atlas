@@ -67,15 +67,15 @@ P10 (auth) don't depend on each other.
 
 ---
 
-## Phase 0: DB and settings
+## Phase 0: DB and settings ✅
 
 **Goal:** the API can talk to Postgres and Ollama, and the schema for indexing exists.
 
-- [ ] Settings in `config.py`: `DATABASE_URL`, `OLLAMA_BASE_URL`, chat and embedding model names
-- [ ] Pick DB access (e.g. SQLAlchemy + psycopg) and a migration tool (e.g. Alembic)
-- [ ] First migration: `CREATE EXTENSION vector`, tables `repo`, `file`, `chunk`
-      (`embedding vector(1024)`, `tsv tsvector`)
-- [ ] `/health` reports DB and Ollama reachability
+- [x] Settings in `config.py`: `DATABASE_URL`, `OLLAMA_BASE_URL`, chat and embedding model names
+- [x] Pick DB access and a migration tool: SQLAlchemy 2 (async) + psycopg 3, Alembic
+- [x] First migration: `CREATE EXTENSION vector`, tables `repo`, `file`, `chunk`
+      (`embedding vector(1024)`, `tsv tsvector` generated from `content` with the `simple` config)
+- [x] `/health` reports DB and Ollama reachability (503 if either is down)
 
 **Done when:** `docker compose up` then the migration runs cleanly, `\d chunk` in psql shows the vector
 column, and `/health` returns ok for both.
