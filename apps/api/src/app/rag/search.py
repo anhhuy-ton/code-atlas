@@ -7,6 +7,7 @@ import argparse
 import asyncio
 import re
 from dataclasses import dataclass
+from typing import Literal, get_args
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,6 +30,9 @@ TOP_K = 10
 CANDIDATES = 30
 # The constant in 1 / (RRF_K + rank). 60 is the value from the original RRF paper.
 RRF_K = 60
+
+# Which rankings go into fusion. Single modes exist so evals can compare them with hybrid.
+Mode = Literal["vector", "text", "hybrid"]
 
 
 @dataclass(frozen=True)
@@ -120,22 +124,30 @@ def drop_overlaps(ranked: list[tuple[Hit, float]]) -> list[tuple[Hit, float]]:
 
 
 async def search(
-    session: AsyncSession, repo_name: str, question: str, k: int = TOP_K
+    session: AsyncSession,
+    repo_name: str,
+    question: str,
+    k: int = TOP_K,
+    mode: Mode = "hybrid",
 ) -> list[tuple[Hit, float]]:
-    """Hybrid search: the k best chunks for the question, best first, with their RRF scores."""
-    [query_vector] = await llm.embed([question])
+    """The k best chunks for the question, best first, with their RRF scores."""
+    rankings: list[list[Hit]] = []
 
     # One after the other: an AsyncSession runs one query at a time.
-    by_vector = await vector_search(session, repo_name, query_vector, CANDIDATES)
-    by_text = await text_search(session, repo_name, question, CANDIDATES)
+    if mode in ("vector", "hybrid"):
+        [query_vector] = await llm.embed([question])
+        rankings.append(await vector_search(session, repo_name, query_vector, CANDIDATES))
+    if mode in ("text", "hybrid"):
+        rankings.append(await text_search(session, repo_name, question, CANDIDATES))
 
-    return drop_overlaps(rrf([by_vector, by_text]))[:k]
+    # With one ranking, RRF keeps its order, so every mode is deduped and cut the same way.
+    return drop_overlaps(rrf(rankings))[:k]
 
 
-async def run(repo_name: str, question: str, k: int) -> list[tuple[Hit, float]]:
+async def run(repo_name: str, question: str, k: int, mode: Mode) -> list[tuple[Hit, float]]:
     try:
         async with SessionLocal() as session:
-            return await search(session, repo_name, question, k)
+            return await search(session, repo_name, question, k, mode)
     finally:
         await engine.dispose()
         await llm.get_client().close()
@@ -146,9 +158,10 @@ def main() -> None:
     parser.add_argument("question", help="what to look for, in plain words")
     parser.add_argument("--repo", required=True, help="the name the repo was indexed under")
     parser.add_argument("-k", type=int, default=TOP_K, help="how many results to print")
+    parser.add_argument("--mode", choices=get_args(Mode), default="hybrid", help="which search")
     args = parser.parse_args()
 
-    results = asyncio.run(run(args.repo, args.question, args.k))
+    results = asyncio.run(run(args.repo, args.question, args.k, args.mode))
     if not results:
         print(f"No results. Is '{args.repo}' indexed?")
 

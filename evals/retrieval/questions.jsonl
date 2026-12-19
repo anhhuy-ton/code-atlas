@@ -1,0 +1,25 @@
+{"id": "q01", "kind": "identifier", "question": "Where is get_settings defined?", "files": ["apps/api/src/app/config.py"]}
+{"id": "q02", "kind": "concept", "question": "What database URL does the API use by default?", "files": ["apps/api/src/app/config.py"]}
+{"id": "q03", "kind": "concept", "question": "How does the health endpoint decide to return 503?", "files": ["apps/api/src/app/api/routes/health.py"]}
+{"id": "q04", "kind": "identifier", "question": "What does check_ollama do?", "files": ["apps/api/src/app/api/routes/health.py"]}
+{"id": "q05", "kind": "concept", "question": "How are texts sent to Ollama in batches to get embeddings?", "files": ["apps/api/src/app/llm/client.py"]}
+{"id": "q06", "kind": "identifier", "question": "How does chat_stream yield tokens?", "files": ["apps/api/src/app/llm/client.py"]}
+{"id": "q07", "kind": "concept", "question": "How many lines is each chunk and how much do chunks overlap?", "files": ["apps/api/src/app/indexing/chunk.py"]}
+{"id": "q08", "kind": "concept", "question": "Which folders are skipped when walking a repository?", "files": ["apps/api/src/app/indexing/walk.py"]}
+{"id": "q09", "kind": "concept", "question": "How are secret files like private keys kept out of the index?", "files": ["apps/api/src/app/indexing/walk.py"]}
+{"id": "q10", "kind": "concept", "question": "How does re-indexing a repo replace old chunks instead of duplicating them?", "files": ["apps/api/src/app/indexing/pipeline.py"]}
+{"id": "q11", "kind": "concept", "question": "Why is the file path added to the text before embedding?", "files": ["apps/api/src/app/indexing/pipeline.py"]}
+{"id": "q12", "kind": "identifier", "question": "What does index_folder return?", "files": ["apps/api/src/app/indexing/pipeline.py"]}
+{"id": "q13", "kind": "concept", "question": "How does the command line tool for indexing a folder work?", "files": ["apps/api/src/app/indexing/__main__.py"]}
+{"id": "q14", "kind": "concept", "question": "How are vector search and full-text search results merged?", "files": ["apps/api/src/app/rag/search.py"]}
+{"id": "q15", "kind": "identifier", "question": "What is passed to websearch_to_tsquery?", "files": ["apps/api/src/app/rag/search.py"]}
+{"id": "q16", "kind": "concept", "question": "Why are common question words removed before full-text search?", "files": ["apps/api/src/app/rag/search.py"]}
+{"id": "q17", "kind": "concept", "question": "Which tables store repositories, files and chunks?", "files": ["apps/api/src/app/db/models.py", "apps/api/migrations/versions/5cec53fb7018_init_schema.py"]}
+{"id": "q18", "kind": "identifier", "question": "Where is the HNSW index on embedding created?", "files": ["apps/api/src/app/db/models.py", "apps/api/migrations/versions/33545fa5b3c1_retrieval_indexes.py"]}
+{"id": "q19", "kind": "concept", "question": "How are errors turned into a consistent JSON response body?", "files": ["apps/api/src/app/core/errors.py"]}
+{"id": "q20", "kind": "identifier", "question": "What status code does NotFoundError use?", "files": ["apps/api/src/app/core/errors.py"]}
+{"id": "q21", "kind": "concept", "question": "How do migrations get the database connection string?", "files": ["apps/api/migrations/env.py"]}
+{"id": "q22", "kind": "concept", "question": "How is the chat model's context length raised to 16K?", "files": ["apps/api/ollama/chat.Modelfile"]}
+{"id": "q23", "kind": "concept", "question": "Which services does docker compose start?", "files": ["docker-compose.yml"]}
+{"id": "q24", "kind": "concept", "question": "How is CORS configured for the web app origin?", "files": ["apps/api/src/app/main.py", "apps/api/src/app/config.py"]}
+{"id": "q25", "kind": "concept", "question": "Why must the API check the client_id claim in access tokens?", "files": ["docs/ARCHITECTURE.md", "CLAUDE.md"]}

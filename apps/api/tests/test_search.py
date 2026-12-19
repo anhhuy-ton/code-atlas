@@ -137,3 +137,20 @@ async def test_unknown_repo_returns_nothing(
     monkeypatch.setattr(llm, "embed", fake_embed)
 
     assert await search(session, f"missing-{uuid.uuid4().hex[:8]}", "anything") == []
+
+
+async def no_embed(texts: list[str]) -> list[list[float]]:
+    raise AssertionError("text mode must not embed the question")
+
+
+@needs_db
+@pytest.mark.anyio
+async def test_single_modes_use_one_ranking(
+    session: AsyncSession, indexed_repo: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    by_vector = await search(session, indexed_repo, "parser or get_settings", k=3, mode="vector")
+    assert by_vector[0][0].path == "parser.py"
+
+    monkeypatch.setattr(llm, "embed", no_embed)
+    by_text = await search(session, indexed_repo, "parser or get_settings", k=3, mode="text")
+    assert [h.path for h, _ in by_text] == ["settings.py"]

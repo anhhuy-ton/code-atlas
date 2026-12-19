@@ -1,0 +1,170 @@
+{
+  "created_at": "2026-12-19T16:02:58Z",
+  "git_sha": "7617641",
+  "questions_sha": "019d6d66d58a",
+  "config": {
+    "embedding_model": "bge-m3",
+    "chunk_lines": 60,
+    "chunk_overlap": 15,
+    "candidates": 30,
+    "rrf_k": 60
+  },
+  "repo": "code-atlas-eval",
+  "files": 46,
+  "chunks": 81,
+  "scores": {
+    "vector": {
+      "all": {
+        "recall@5": 0.84,
+        "recall@10": 0.96
+      },
+      "identifier": {
+        "recall@5": 0.7857142857142857,
+        "recall@10": 1.0
+      },
+      "concept": {
+        "recall@5": 0.8611111111111112,
+        "recall@10": 0.9444444444444444
+      }
+    },
+    "text": {
+      "all": {
+        "recall@5": 0.68,
+        "recall@10": 0.8
+      },
+      "identifier": {
+        "recall@5": 0.5714285714285714,
+        "recall@10": 0.8571428571428571
+      },
+      "concept": {
+        "recall@5": 0.7222222222222222,
+        "recall@10": 0.7777777777777778
+      }
+    },
+    "hybrid": {
+      "all": {
+        "recall@5": 0.86,
+        "recall@10": 0.94
+      },
+      "identifier": {
+        "recall@5": 1.0,
+        "recall@10": 1.0
+      },
+      "concept": {
+        "recall@5": 0.8055555555555556,
+        "recall@10": 0.9166666666666666
+      }
+    }
+  },
+  "misses": {
+    "vector": [
+      {
+        "id": "q02",
+        "missing": [
+          "apps/api/src/app/config.py"
+        ],
+        "top5": [
+          "apps/api/.env.example",
+          "apps/api/migrations/README",
+          "apps/api/migrations/env.py",
+          "docs/ARCHITECTURE.md",
+          "apps/api/src/app/core/errors.py"
+        ]
+      }
+    ],
+    "text": [
+      {
+        "id": "q02",
+        "missing": [
+          "apps/api/src/app/config.py"
+        ],
+        "top5": [
+          "apps/api/alembic.ini",
+          "apps/api/migrations/env.py",
+          "docs/ARCHITECTURE.md",
+          "docs/ARCHITECTURE.md",
+          "CLAUDE.md"
+        ]
+      },
+      {
+        "id": "q15",
+        "missing": [
+          "apps/api/src/app/rag/search.py"
+        ],
+        "top5": [
+          "apps/api/alembic.ini",
+          "docs/PLAN.md"
+        ]
+      },
+      {
+        "id": "q17",
+        "missing": [
+          "apps/api/migrations/versions/5cec53fb7018_init_schema.py",
+          "apps/api/src/app/db/models.py"
+        ],
+        "top5": [
+          "docs/ARCHITECTURE.md",
+          "docs/PLAN.md",
+          "apps/api/src/app/indexing/walk.py",
+          "apps/api/alembic.ini",
+          "apps/api/tests/test_indexing.py"
+        ]
+      },
+      {
+        "id": "q22",
+        "missing": [
+          "apps/api/ollama/chat.Modelfile"
+        ],
+        "top5": [
+          "docs/ARCHITECTURE.md",
+          "apps/api/src/app/llm/client.py",
+          "docs/PLAN.md",
+          "apps/api/alembic.ini",
+          "CLAUDE.md"
+        ]
+      },
+      {
+        "id": "q24",
+        "missing": [
+          "apps/api/src/app/config.py",
+          "apps/api/src/app/main.py"
+        ],
+        "top5": [
+          "docs/ARCHITECTURE.md",
+          "docs/PLAN.md",
+          "CLAUDE.md",
+          "docs/ARCHITECTURE.md",
+          "apps/api/tests/test_errors.py"
+        ]
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "q17",
+        "missing": [
+          "apps/api/migrations/versions/5cec53fb7018_init_schema.py"
+        ],
+        "top5": [
+          "docs/PLAN.md",
+          "apps/api/src/app/indexing/pipeline.py",
+          "apps/api/src/app/indexing/walk.py",
+          "apps/api/src/app/rag/search.py",
+          "docs/ARCHITECTURE.md"
+        ]
+      },
+      {
+        "id": "q22",
+        "missing": [
+          "apps/api/ollama/chat.Modelfile"
+        ],
+        "top5": [
+          "apps/api/src/app/llm/client.py",
+          "docs/PLAN.md",
+          "docs/ARCHITECTURE.md",
+          "CLAUDE.md",
+          "apps/api/src/app/config.py"
+        ]
+      }
+    ]
+  }
+}

@@ -136,15 +136,29 @@ the answer to, the right file shows up in the top 5.
 
 ---
 
-## Phase 4: Eval baseline
+## Phase 4: Eval baseline ✅
 
 **Goal:** a number for retrieval quality, so later changes can be compared.
 
-- [ ] `evals/`: 20 to 30 questions about this repo, each with the file(s) that answer it
-- [ ] Script computing recall@5 and recall@10 for vector-only, FTS-only and hybrid
-- [ ] Save results to a file, so each run can be compared with the last
+- [x] `evals/`: 20 to 30 questions about this repo, each with the file(s) that answer it
+- [x] Script computing recall@5 and recall@10 for vector-only, FTS-only and hybrid
+- [x] Save results to a file, so each run can be compared with the last
 
 **Done when:** one command prints a small table of recall numbers for the three modes.
+
+How to run it: [evals/retrieval/README.md](../evals/retrieval/README.md). The corpus is this
+repo frozen at `7617641` (indexed as `code-atlas-eval`), so only retrieval changes move the
+numbers. Baseline (25 questions, 60-line chunks, bge-m3):
+
+| Mode | recall@5 | recall@10 |
+|---|---|---|
+| vector | 0.840 | 0.960 |
+| text | 0.680 | 0.800 |
+| hybrid | 0.860 | 0.940 |
+
+Found by the baseline, for P17: the `simple` text config splits `get_settings` into `get` and
+`settings`, and turns `func.websearch_to_tsquery(` into the token `func.websearch`, so FTS can
+miss exact identifiers.
 
 **Blocked by:** P3.
 
