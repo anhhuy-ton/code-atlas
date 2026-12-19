@@ -56,7 +56,10 @@ async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
 
 
 async def http_error_handler(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
-    phrase = HTTPStatus(exc.status_code).phrase
+    try:
+        phrase = HTTPStatus(exc.status_code).phrase
+    except ValueError:  # a code with no standard phrase, e.g. 499
+        phrase = "Client error" if exc.status_code < 500 else "Server error"
     # FastAPI's HTTPException allows a non-str detail (e.g. a dict); Problem.detail is a string.
     detail = str(exc.detail) if exc.detail and exc.detail != phrase else None
     return problem_response(
