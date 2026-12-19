@@ -56,7 +56,7 @@ cd apps/api && uv run pytest                              # tests
 cd apps/api && uv run ruff check . && uv run ruff format --check .   # lint API
 cd apps/web && pnpm lint                                  # lint web
 
-cd apps/api && uv run pytest tests/test_health.py::test_health   # single test
+cd apps/api && uv run pytest tests/test_health.py::test_health_ok   # single test
 cd apps/web && pnpm typecheck
 ```
 
