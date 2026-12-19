@@ -77,7 +77,7 @@ P10 (auth) don't depend on each other.
       (`embedding vector(1024)`, `tsv tsvector`)
 - [ ] `/health` reports DB and Ollama reachability
 
-**Done when:** `make up` then the migration runs cleanly, `\d chunk` in psql shows the vector
+**Done when:** `docker compose up` then the migration runs cleanly, `\d chunk` in psql shows the vector
 column, and `/health` returns ok for both.
 
 **Blocked by:** nothing.
@@ -252,7 +252,7 @@ keeps you signed in after the access token expires.
 - [ ] `job` table mirroring status (queued, running, succeeded, failed, dead)
 - [ ] Worker process running `index_full` (reusing P2's code)
 - [ ] Retries with backoff, and a per-repo Redis lock
-- [ ] `make worker`
+- [ ] A command to start the worker
 - [ ] `POST /repos/{id}/index` returns 202 + job id, `GET /jobs/{id}` returns status
 
 **Done when:** triggering indexing over HTTP returns at once, and the job goes from queued to

@@ -46,12 +46,15 @@ evals/                 # retrieval + answer-quality evals
 ## Commands
 
 ```bash
-make install          # uv sync + pnpm install
-make up               # Postgres (pgvector) + Redis via docker compose
-make api              # FastAPI on :8000
-make web              # Next.js on :3000
-make test             # pytest
-make lint             # ruff + eslint
+pnpm install && (cd apps/api && uv sync)                  # install deps
+docker compose up -d --wait                               # Postgres (pgvector) + Redis
+cd apps/api && uv run alembic upgrade head                # apply migrations
+cd apps/api && uv run alembic revision --autogenerate -m "msg"   # new migration
+cd apps/api && uv run fastapi dev src/app/main.py --port 8000    # API on :8000
+cd apps/web && pnpm dev                                   # web on :3000
+cd apps/api && uv run pytest                              # tests
+cd apps/api && uv run ruff check . && uv run ruff format --check .   # lint API
+cd apps/web && pnpm lint                                  # lint web
 
 cd apps/api && uv run pytest tests/test_health.py::test_health   # single test
 cd apps/web && pnpm typecheck
