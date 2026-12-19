@@ -7,9 +7,13 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi[standard]>=0.168.3",
     "openai>=3.74.1",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
 ]
 
 [build-system]
@@ -31,6 +35,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# The migration template always imports pgvector, even when a migration has no Vector column.
+"migrations/versions/*" = ["F401"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

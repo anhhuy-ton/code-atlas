@@ -9,6 +9,14 @@ class Settings(BaseSettings):
     env: str = "local"
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    # Postgres (pgvector). Driver: psycopg 3, used by SQLAlchemy in async mode.
+    database_url: str = "postgresql+psycopg://atlas:atlas@localhost:5432/code_atlas"
+
+    # Ollama, via its OpenAI-compatible endpoint.
+    ollama_base_url: str = "http://localhost:11434/v1"
+    chat_model: str = "qwen2.5-coder:7b"
+    embedding_model: str = "bge-m3"
+
 
 @lru_cache
 def get_settings() -> Settings:
