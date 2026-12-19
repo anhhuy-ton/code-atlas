@@ -119,15 +119,15 @@ in the DB.
 
 ---
 
-## Phase 3: Retrieval
+## Phase 3: Retrieval ✅
 
 **Goal:** given a question, return the most relevant chunks.
 
-- [ ] Vector search: cosine distance, top k, filtered by repo
-- [ ] Full-text search: `tsvector` with `websearch_to_tsquery`, top k
-- [ ] Merge with reciprocal rank fusion, dedupe overlapping chunks
-- [ ] HNSW index on `embedding`, GIN on `tsv`
-- [ ] CLI: `uv run python -m app.rag.search --repo <name> "question"`
+- [x] Vector search: cosine distance, top k, filtered by repo
+- [x] Full-text search: `tsvector` with `websearch_to_tsquery`, top k
+- [x] Merge with reciprocal rank fusion, dedupe overlapping chunks
+- [x] HNSW index on `embedding`, GIN on `tsv`
+- [x] CLI: `uv run python -m app.rag.search --repo <name> "question"`
 
 **Done when:** the CLI prints ranked `path:start-end` results, and for a few questions you know
 the answer to, the right file shows up in the top 5.
