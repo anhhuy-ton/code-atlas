@@ -1,12 +1,11 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
-from openai import AsyncOpenAI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import get_settings
 from app.db.session import get_session
+from app.llm.client import get_client
 
 router = APIRouter()
 
@@ -21,13 +20,8 @@ async def check_db(session: AsyncSession) -> bool:
 
 
 async def check_ollama() -> bool:
-    settings = get_settings()
-
     try:
-        async with AsyncOpenAI(
-            base_url=settings.ollama_base_url, api_key="ollama", timeout=2.0, max_retries=0
-        ) as client:
-            await client.models.list()
+        await get_client().with_options(timeout=2.0, max_retries=0).models.list()
     except Exception:
         return False
     return True

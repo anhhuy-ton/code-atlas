@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # Ollama, via its OpenAI-compatible endpoint.
     ollama_base_url: str = "http://localhost:11434/v1"
-    chat_model: str = "qwen2.5-coder:7b"
+    chat_model: str = "qwen2.5-coder-16k"
     embedding_model: str = "bge-m3"
 
 

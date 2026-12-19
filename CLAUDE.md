@@ -48,6 +48,8 @@ evals/                 # retrieval + answer-quality evals
 ```bash
 pnpm install && (cd apps/api && uv sync)                  # install deps
 docker compose up -d --wait                               # Postgres (pgvector) + Redis
+ollama pull qwen2.5-coder:7b && ollama pull bge-m3       # base models
+(cd apps/api && ollama create qwen2.5-coder-16k -f ollama/chat.Modelfile)   # chat model, 16K context
 cd apps/api && uv run alembic upgrade head                # apply migrations
 cd apps/api && uv run alembic revision --autogenerate -m "msg"   # new migration
 cd apps/api && uv run fastapi dev src/app/main.py --port 8000    # API on :8000
@@ -67,7 +69,8 @@ Decided with the user. Use these when they ask for help; don't add them ahead of
   Accessed with SQLAlchemy 2 (async) + psycopg 3. Migrations: Alembic in `apps/api/migrations/`
   (autogenerate from `app/db/models.py`; new revisions are auto-fixed by ruff via a post-write hook).
 - **Jobs:** Redis-backed worker for indexing and reviews.
-- **LLM:** local Ollama, chat model `qwen2.5-coder:7b`. **Embeddings:** Ollama `bge-m3` (1024 dims).
+- **LLM:** local Ollama, chat model `qwen2.5-coder:7b`, run as `qwen2.5-coder-16k`
+  (`num_ctx` 16384, from `apps/api/ollama/chat.Modelfile`). **Embeddings:** Ollama `bge-m3` (1024 dims).
   Called with the `openai` SDK against Ollama's OpenAI-compatible endpoint (`/v1`).
   No LangChain or LlamaIndex: retrieval is hand-written.
 - **Auth:** bear-tech-id, the user's Supabase OAuth 2.1 server (issuer

@@ -84,15 +84,15 @@ column, and `/health` returns ok for both.
 
 ---
 
-## Phase 1: LLM client
+## Phase 1: LLM client ✅
 
 **Goal:** one small module that every other part uses to call Ollama.
 
-- [ ] `app/llm/`: an `openai` client with `base_url=.../v1`
-- [ ] `embed(texts: list[str]) -> list[list[float]]` with batching
-- [ ] `chat(messages, stream=False)` and a streaming variant
-- [ ] Set the Ollama context length server-side (`OLLAMA_CONTEXT_LENGTH` or a Modelfile)
-- [ ] A test that skips when Ollama isn't running
+- [x] `app/llm/`: an `openai` client with `base_url=.../v1`
+- [x] `embed(texts: list[str]) -> list[list[float]]` with batching
+- [x] `chat(messages)` and a streaming variant, `chat_stream(messages)`
+- [x] Set the Ollama context length server-side: `apps/api/ollama/chat.Modelfile` (16K)
+- [x] A test that skips when Ollama isn't running
 
 **Done when:** a test embeds two strings and gets two 1024-length vectors, and a chat call
 returns text.
